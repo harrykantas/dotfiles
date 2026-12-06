@@ -40,6 +40,7 @@ brew-upgrade:
 	@echo "==> Installing missing packages and upgrading outdated"
 	@$(BREW) update
 	@$(BREW) bundle install --upgrade --file=Brewfile
+	@$(BREW) upgrade
 
 brew-prune:
 	@./scripts/brew-prune.sh
