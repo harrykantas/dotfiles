@@ -35,7 +35,7 @@ export EDITOR="vim"
 # aliases
 alias cat="bat --paging=never"
 alias cd="z"
-alias claude-unraid="ssh -t unraid \"tmux new-session -A -s claude 'bash -lc claude'\""
+alias claude-unraid="ssh -t unraid \"tmux -u new-session -A -s claude 'bash -lc claude'\""
 alias gitc-no-op='git commit --allow-empty -m "[no-op]"'
 alias ls="eza --icons=always"
 
