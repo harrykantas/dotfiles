@@ -15,6 +15,10 @@ PIDFILE=/run/webzfs.pid
 LOG=/var/log/webzfs.log
 PORT=26619
 BIN=/root/.nix-profile/bin/webzfs
+# Reverse proxies whose X-Forwarded-Proto/-For WebZFS trusts. The router (10.0.0.1)
+# serves https://zfs.kant.as; without this, WebZFS builds http:// redirects
+# (e.g. /utils/settings -> /utils/settings/) and pages behind the proxy break.
+PROXY_IPS=10.0.0.1
 
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
 
@@ -38,6 +42,7 @@ start() {
   cd "$pkg/opt/webzfs" || return 1
   HOME=$STATE WEBZFS_STATE_DIR=$STATE \
   HOST=0.0.0.0 BIND_IP=0.0.0.0 PORT=$PORT \
+  FORWARDED_ALLOW_IPS="127.0.0.1,::1,$PROXY_IPS" \
   SETTINGS_MODULE=config.settings.base CAPTION="webzfs (unraid)" \
     setsid "$BIN" >>"$LOG" 2>&1 < /dev/null &
   echo $! > "$PIDFILE"

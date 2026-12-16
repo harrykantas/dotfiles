@@ -86,6 +86,8 @@ LAN, like the Unraid WebGUI itself.
 
 - It runs as root and calls Unraid's own `zfs`/`zpool`/`zdb`/`smartctl`
   (`flake.nix` swaps those into the package), so it always matches the kernel module.
+- Behind https://zfs.kant.as (router proxy, 10.0.0.1): `PROXY_IPS` in `webzfs.sh` lists the
+  proxies whose forwarded headers are trusted, so redirects stay on https.
 - Login uses Nix's PAM, which checks passwords via `/run/wrappers/bin/unix_chkpwd`
   (a NixOS path); `webzfs.sh start` creates that link.
 - `/nix/unraid/webzfs.sh start|stop|restart|status`. State and the session key are in
