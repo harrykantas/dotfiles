@@ -21,6 +21,15 @@ setup.sh             first run, before make exists
 ```bash
 git clone https://git.kant.as/harry/dotfiles.git && cd dotfiles/unraid
 ./setup.sh        # = make install: nix + home + go
+# then keep a clone on /nix, so ~/dotfiles survives reboots:
+git clone https://git.kant.as/harry/dotfiles.git /nix/unraid/dotfiles
+```
+
+At every boot `activate.sh` links `~/dotfiles` to `/nix/unraid/dotfiles` (unless
+`~/dotfiles` is a real directory), so day to day it's just:
+
+```bash
+cd ~/dotfiles && git pull && make unraid-home
 ```
 
 Unraid has no `make`, so `setup.sh` installs Nix and borrows GNU make from
@@ -59,7 +68,7 @@ files). `make home` does `git add -N` for you.
 2. The array starts and the pools import. Unraid imports with `-N` and mounts only
    datasets under `/mnt`, so `/nix` is still not mounted. Then Unraid fires `disks_mounted`.
 3. The hook runs `zfs mount zscratch/nix` if needed, then `/nix/unraid/activate.sh`, which:
-   - links `/etc/nix/nix.conf` and `~/.nix-profile`
+   - links `/etc/nix/nix.conf`, `~/.nix-profile`, and `~/dotfiles` → `/nix/unraid/dotfiles`
    - writes `/etc/profile.d/nix.sh` (PATH, Home Manager session vars, `~/.config/unraid/shellrc`)
    - does what the radeontop plugin did: loads `amdgpu`, opens up `/dev/dri`, and links
      `/usr/bin/radeontop` to the Nix binary for gpustat (only if that path is free or a link)

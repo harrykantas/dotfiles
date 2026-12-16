@@ -13,6 +13,12 @@ ln -sfn /nix/unraid/nix.conf /etc/nix/nix.conf
 
 ln -sfn /nix/var/nix/profiles/per-user/root/profile /root/.nix-profile
 
+# Persistent clone of this repo, so ~/dotfiles survives reboots. Never replaces a
+# real ~/dotfiles directory (e.g. a temporary clone).
+if [ -d /nix/unraid/dotfiles/.git ] && { [ ! -e /root/dotfiles ] || [ -L /root/dotfiles ]; }; then
+  ln -sfn /nix/unraid/dotfiles /root/dotfiles
+fi
+
 cat > /etc/profile.d/nix.sh <<'EOS'
 # Nix (single-user, root) + Home Manager. Managed by dotfiles/unraid.
 if [ -e /root/.nix-profile/etc/profile.d/nix.sh ]; then
