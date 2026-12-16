@@ -10,7 +10,8 @@ home.nix             packages, ~/.vimrc, ~/.tmux.conf, env vars, shell aliases
 files/               vimrc, tmux.conf
 nix/nix.conf         -> /nix/unraid/nix.conf   (linked to /etc/nix/nix.conf)
 nix/activate.sh      -> /nix/unraid/activate.sh (run at every array start)
-boot/nix-unraid.sh   -> /boot/config/nix-unraid.sh (sourced from go; installs the boot hook)
+nix/webzfs.sh        -> /nix/unraid/webzfs.sh   (WebZFS start/stop/status)
+boot/nix-unraid.sh   -> /boot/config/nix-unraid.sh (sourced from go; installs the event hooks)
 scripts/install-nix.sh   dataset + single-user Nix install (pinned, checksummed)
 scripts/patch-go.sh      copies boot/nix-unraid.sh, adds the source line to go
 setup.sh             first run, before make exists
@@ -73,6 +74,26 @@ files). `make home` does `git add -N` for you.
    - does what the radeontop plugin did: loads `amdgpu`, opens up `/dev/dri`, and links
      `/usr/bin/radeontop` to the Nix binary for gpustat (only if that path is free or a link)
    - re-runs the current Home Manager generation's activation
+   - starts WebZFS in the background
+4. When the array stops, the `stopping` hook stops WebZFS first, so nothing holds
+   `/nix` open (a busy `/nix` makes the array stop hang).
+
+## WebZFS
+
+[WebZFS](https://github.com/webzfs/webzfs) replaces the ZFS Master plugin:
+**http://unraid:26619**, log in as root with root's password. Plain HTTP on the
+LAN, like the Unraid WebGUI itself.
+
+- It runs as root and calls Unraid's own `zfs`/`zpool`/`zdb`/`smartctl`
+  (`flake.nix` swaps those into the package), so it always matches the kernel module.
+- `/nix/unraid/webzfs.sh start|stop|restart|status`. State and the session key are in
+  `/nix/unraid/webzfs/`, and the log is `/var/log/webzfs.log`.
+- Without systemd, its scheduled tasks, System Services page and ZED buttons don't work.
+  Leave snapshots and replication to BuddyBackup. WebZFS's sanoid pages would edit
+  `/etc/sanoid`, which is in RAM and gone after a reboot.
+- The `flash` pool is the boot device. Don't touch it from WebZFS.
+- It can't destroy pools or datasets by design (use the CLI).
+- After `make update`, run `/nix/unraid/webzfs.sh restart` to pick up a new version.
 
 To run the hook by hand (e.g. if `nix` is missing in a shell):
 `/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted && source /etc/profile.d/nix.sh`

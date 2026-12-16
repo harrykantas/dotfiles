@@ -2,7 +2,7 @@
 # interactive use: ~/.nix-profile/bin comes first in PATH (see nix/activate.sh).
 #
 # Leave kernel-facing tools on Unraid's own versions: zfs, docker, tailscale, smartctl.
-{ pkgs, ... }:
+{ pkgs, webzfs, ... }:
 {
   home.username = "root";
   home.homeDirectory = "/root";
@@ -25,6 +25,7 @@
     ncdu
     amdgpu_top
     radeontop # replaces ich777's radeontop plugin; gpustat needs it (see nix/activate.sh)
+    webzfs # ZFS web UI on :26619, replaces the ZFS Master plugin (run by nix/webzfs.sh)
   ];
   # nixpkgs' vim ships bin/vi too, and ~/.nix-profile/bin is ahead of /usr/bin,
   # so `vi` is vim for every caller (git, crontab -e, ...), not Unraid's elvis.

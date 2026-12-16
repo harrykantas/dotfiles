@@ -54,3 +54,6 @@ if [ -x "$hm/activate" ]; then
 fi
 
 logger -t nix-unraid "Nix environment activated"
+
+# WebZFS (replaces the ZFS Master plugin). Backgrounded: emhttp waits for this hook.
+[ -x /nix/unraid/webzfs.sh ] && (/nix/unraid/webzfs.sh start >/dev/null 2>&1 &)

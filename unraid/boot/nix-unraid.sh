@@ -13,3 +13,11 @@ mountpoint -q /nix || zfs mount zscratch/nix 2>&1 | logger -t nix-unraid
 [ -x /nix/unraid/activate.sh ] && /nix/unraid/activate.sh
 HOOK
 chmod 755 /usr/local/emhttp/plugins/nix-unraid/event/disks_mounted
+
+# Stop long-running processes from /nix (WebZFS) before the array stops; a
+# process holding /nix open makes the array stop hang.
+cat > /usr/local/emhttp/plugins/nix-unraid/event/stopping <<'HOOK'
+#!/bin/bash
+[ -x /nix/unraid/webzfs.sh ] && /nix/unraid/webzfs.sh stop
+HOOK
+chmod 755 /usr/local/emhttp/plugins/nix-unraid/event/stopping

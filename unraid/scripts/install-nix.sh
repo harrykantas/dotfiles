@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs single-user Nix for root on Unraid, with the store on a ZFS dataset at /nix.
 # Idempotent: creates the dataset only if it doesn't exist, installs Nix only if it's
-# missing, and always refreshes /nix/unraid/{nix.conf,activate.sh}.
+# missing, and always refreshes /nix/unraid/{nix.conf,activate.sh,webzfs.sh}.
 #
 #   NIX_DATASET=zscratch/nix   dataset to create/use (default)
 set -euo pipefail
@@ -29,9 +29,10 @@ if ! mountpoint -q /nix; then
 fi
 
 # 2. Persistent config + boot script, then link them (the installer needs nix.conf).
-echo "==> Installing /nix/unraid/{nix.conf,activate.sh}"
+echo "==> Installing /nix/unraid/{nix.conf,activate.sh,webzfs.sh}"
 install -D -m644 "$here/nix/nix.conf" /nix/unraid/nix.conf
 install -D -m755 "$here/nix/activate.sh" /nix/unraid/activate.sh
+install -D -m755 "$here/nix/webzfs.sh" /nix/unraid/webzfs.sh
 /nix/unraid/activate.sh
 
 # 3. Nix itself.

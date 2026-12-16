@@ -40,7 +40,28 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "webzfs": "webzfs"
+      }
+    },
+    "webzfs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797313255,
+        "narHash": "sha256-OlloutXFjk5bU7R31WEXSRNidA5GLNFMoosWKa559vY=",
+        "owner": "webzfs",
+        "repo": "webzfs",
+        "rev": "2a1a89380882166460871c7aa10d4bab9922423f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "webzfs",
+        "repo": "webzfs",
+        "type": "github"
       }
     }
   },
