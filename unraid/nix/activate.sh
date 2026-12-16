@@ -27,6 +27,18 @@ fi
 EOS
 chmod 755 /etc/profile.d/nix.sh
 
+# --- radeontop (replaces the radeontop plugin) -------------------------------
+# The plugin loaded amdgpu, opened up /dev/dri for containers, and put radeontop
+# in /usr/bin. gpustat runs `radeontop` from the WebGUI's PHP, whose PATH doesn't
+# include the Nix profile, so link it into /usr/bin. Never overwrite a real file
+# (the plugin's binary while it's still installed).
+modprobe amdgpu 2>/dev/null
+chmod -R 777 /dev/dri 2>/dev/null
+nix_radeontop=/root/.nix-profile/bin/radeontop
+if [ -x "$nix_radeontop" ] && { [ ! -e /usr/bin/radeontop ] || [ -L /usr/bin/radeontop ]; }; then
+  ln -sfn "$nix_radeontop" /usr/bin/radeontop
+fi
+
 # Re-link the current Home Manager generation's files into /root.
 hm=/nix/var/nix/profiles/per-user/root/home-manager
 if [ -x "$hm/activate" ]; then

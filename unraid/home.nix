@@ -24,6 +24,7 @@
     yq-go
     ncdu
     amdgpu_top
+    radeontop # replaces ich777's radeontop plugin; gpustat needs it (see nix/activate.sh)
   ];
   # nixpkgs' vim ships bin/vi too, and ~/.nix-profile/bin is ahead of /usr/bin,
   # so `vi` is vim for every caller (git, crontab -e, ...), not Unraid's elvis.
