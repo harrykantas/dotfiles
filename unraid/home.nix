@@ -30,6 +30,10 @@
   # nixpkgs' vim ships bin/vi too, and ~/.nix-profile/bin is ahead of /usr/bin,
   # so `vi` is vim for every caller (git, crontab -e, ...), not Unraid's elvis.
 
+  # Nix's pam_unix (used by WebZFS's login) checks passwords through the NixOS
+  # helper path /run/wrappers/bin/unix_chkpwd; nix/webzfs.sh links it to this.
+  home.file.".local/share/webzfs/unix_chkpwd".source = "${pkgs.linux-pam}/bin/unix_chkpwd";
+
   home.file.".vimrc".source = ./files/vimrc;
   home.file.".tmux.conf".source = ./files/tmux.conf;
 

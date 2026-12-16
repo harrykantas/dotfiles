@@ -21,6 +21,11 @@ running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
 start() {
   running && { echo "webzfs already running (pid $(cat "$PIDFILE"))"; return 0; }
   [ -x "$BIN" ] || { echo "webzfs: $BIN missing (make home)"; return 1; }
+  # Nix's pam_unix always verifies passwords via the NixOS helper path
+  # /run/wrappers/bin/unix_chkpwd; without it every login fails with
+  # "cannot retrieve authentication info". /run is RAM, so recreate it each start.
+  mkdir -p /run/wrappers/bin
+  ln -sfn /root/.local/share/webzfs/unix_chkpwd /run/wrappers/bin/unix_chkpwd
   mkdir -p "$STATE"; chmod 700 "$STATE"
   if [ ! -s "$STATE/env" ]; then
     (umask 077; echo "SECRET_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" > "$STATE/env")

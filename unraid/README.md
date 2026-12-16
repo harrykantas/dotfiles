@@ -86,6 +86,8 @@ LAN, like the Unraid WebGUI itself.
 
 - It runs as root and calls Unraid's own `zfs`/`zpool`/`zdb`/`smartctl`
   (`flake.nix` swaps those into the package), so it always matches the kernel module.
+- Login uses Nix's PAM, which checks passwords via `/run/wrappers/bin/unix_chkpwd`
+  (a NixOS path); `webzfs.sh start` creates that link.
 - `/nix/unraid/webzfs.sh start|stop|restart|status`. State and the session key are in
   `/nix/unraid/webzfs/`, and the log is `/var/log/webzfs.log`.
 - Without systemd, its scheduled tasks, System Services page and ZED buttons don't work.
