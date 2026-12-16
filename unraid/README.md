@@ -10,8 +10,9 @@ home.nix             packages, ~/.vimrc, ~/.tmux.conf, env vars, shell aliases
 files/               vimrc, tmux.conf
 nix/nix.conf         -> /nix/unraid/nix.conf   (linked to /etc/nix/nix.conf)
 nix/activate.sh      -> /nix/unraid/activate.sh (run at every array start)
+boot/nix-unraid.sh   -> /boot/config/nix-unraid.sh (sourced from go; installs the boot hook)
 scripts/install-nix.sh   dataset + single-user Nix install (pinned, checksummed)
-scripts/patch-go.sh      adds the boot hook to /boot/config/go
+scripts/patch-go.sh      copies boot/nix-unraid.sh, adds the source line to go
 setup.sh             first run, before make exists
 ```
 
@@ -26,10 +27,18 @@ Unraid has no `make`, so `setup.sh` installs Nix and borrows GNU make from
 nixpkgs. After that, `make` is installed and `make -C unraid <target>`
 (or `make unraid-<target>` from the repo root) works.
 
-`make go` shows a diff of `/boot/config/go` and keeps a timestamped backup. It:
-- adds a managed block that hooks `activate.sh` into Unraid's `disks_mounted` event
-- comments out the old tmux/vimrc symlink lines and the `docker exec` kubectl alias,
-  which Home Manager now covers
+`make go` keeps all of this out of `go` itself. It copies `boot/nix-unraid.sh` to
+`/boot/config/nix-unraid.sh` and makes sure the last line of `go` is:
+
+```bash
+[ -f /boot/config/nix-unraid.sh ] && source /boot/config/nix-unraid.sh
+```
+
+It shows a diff of both files first and backs up `go` before changing it. It also
+removes what older versions of this setup put in `go` (an inline `>>> nix-unraid`
+block, and the tmux/vimrc/kubectl lines Home Manager now covers). `make go-dry`
+shows the diff without writing. After editing `boot/nix-unraid.sh`, run `make go`
+again.
 
 ## Day to day
 
@@ -45,14 +54,19 @@ files). `make home` does `git add -N` for you.
 
 ## How boot works
 
-1. `go` runs early and writes the hook `/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted`.
-   `/nix` doesn't exist yet at that point.
+1. `go` runs early and sources `/boot/config/nix-unraid.sh`, which writes the hook
+   `/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted`. `/nix` doesn't exist yet.
 2. The array starts and the pools import. Unraid imports with `-N` and mounts only
    datasets under `/mnt`, so `/nix` is still not mounted. Then Unraid fires `disks_mounted`.
-3. The hook runs `zfs mount zscratch/nix` if needed (`NIX_DATASET` when running `make go`),
-   then `/nix/unraid/activate.sh`, which links `/etc/nix/nix.conf` and `~/.nix-profile`, writes
-   `/etc/profile.d/nix.sh` (PATH, Home Manager session vars, `~/.config/unraid/shellrc`),
-   and re-runs the current Home Manager generation's activation.
+3. The hook runs `zfs mount zscratch/nix` if needed, then `/nix/unraid/activate.sh`, which:
+   - links `/etc/nix/nix.conf` and `~/.nix-profile`
+   - writes `/etc/profile.d/nix.sh` (PATH, Home Manager session vars, `~/.config/unraid/shellrc`)
+   - does what the radeontop plugin did: loads `amdgpu`, opens up `/dev/dri`, and links
+     `/usr/bin/radeontop` to the Nix binary for gpustat (only if that path is free or a link)
+   - re-runs the current Home Manager generation's activation
+
+To run the hook by hand (e.g. if `nix` is missing in a shell):
+`/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted && source /etc/profile.d/nix.sh`
 
 Log: `grep nix-unraid /var/log/syslog`, Home Manager output in `/tmp/nix-unraid-hm.log`.
 
@@ -72,5 +86,5 @@ Log: `grep nix-unraid /var/log/syslog`, Home Manager output in `/tmp/nix-unraid-
 
 ## Removing it
 
-Delete the managed block from `/boot/config/go` (and un-comment the old lines),
+Delete the last two lines of `/boot/config/go` and `/boot/config/nix-unraid.sh`,
 then `zfs destroy -r zscratch/nix` and reboot.
