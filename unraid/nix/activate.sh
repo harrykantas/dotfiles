@@ -1,0 +1,38 @@
+#!/bin/bash
+# Restores the RAM-side pieces of the Nix + Home Manager setup on Unraid.
+#
+# The store, profiles and this script live on a ZFS dataset mounted at /nix and
+# persist. /etc and /root are rebuilt from /boot at every boot, so the links into
+# /nix are recreated here. Unraid runs this at array start through a
+# disks_mounted event hook, which /boot/config/go installs (see scripts/patch-go.sh).
+# Safe to re-run any time.
+[ -d /nix/unraid ] || exit 0
+
+mkdir -p /etc/nix
+ln -sfn /nix/unraid/nix.conf /etc/nix/nix.conf
+
+ln -sfn /nix/var/nix/profiles/per-user/root/profile /root/.nix-profile
+
+cat > /etc/profile.d/nix.sh <<'EOS'
+# Nix (single-user, root) + Home Manager. Managed by dotfiles/unraid.
+if [ -e /root/.nix-profile/etc/profile.d/nix.sh ]; then
+  . /root/.nix-profile/etc/profile.d/nix.sh
+fi
+if [ -e /root/.nix-profile/etc/profile.d/hm-session-vars.sh ]; then
+  . /root/.nix-profile/etc/profile.d/hm-session-vars.sh
+fi
+if [ -e /root/.config/unraid/shellrc ]; then
+  . /root/.config/unraid/shellrc
+fi
+EOS
+chmod 755 /etc/profile.d/nix.sh
+
+# Re-link the current Home Manager generation's files into /root.
+hm=/nix/var/nix/profiles/per-user/root/home-manager
+if [ -x "$hm/activate" ]; then
+  if ! (export HOME=/root USER=root; . /etc/profile.d/nix.sh; "$hm/activate") >/tmp/nix-unraid-hm.log 2>&1; then
+    logger -t nix-unraid "Home Manager activation failed, see /tmp/nix-unraid-hm.log"
+  fi
+fi
+
+logger -t nix-unraid "Nix environment activated"
