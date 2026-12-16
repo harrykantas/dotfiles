@@ -9,6 +9,7 @@
 set -euo pipefail
 
 GO=${GO_FILE:-/boot/config/go}
+DATASET=${NIX_DATASET:-zscratch/nix}
 BEGIN='# >>> nix-unraid (managed by dotfiles/unraid, edit there) >>>'
 END='# <<< nix-unraid <<<'
 TAG='# [nix-unraid: now in Home Manager] '
@@ -38,10 +39,16 @@ sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$new"
 cat >> "$new" <<EOF
 
 $BEGIN
-# Nix store/profiles live on ZFS at /nix, which only exists after the pools mount,
-# so the RAM-side links are restored from Unraid's disks_mounted event.
+# Nix store/profiles live on ZFS at /nix ($DATASET), which only exists after the
+# pools import. Unraid imports with -N and mounts only datasets under /mnt, so the
+# disks_mounted hook mounts /nix itself, then restores the RAM-side links.
 mkdir -p /usr/local/emhttp/plugins/nix-unraid/event
-ln -sf /nix/unraid/activate.sh /usr/local/emhttp/plugins/nix-unraid/event/disks_mounted
+cat > /usr/local/emhttp/plugins/nix-unraid/event/disks_mounted <<'HOOK'
+#!/bin/bash
+mountpoint -q /nix || zfs mount $DATASET 2>&1 | logger -t nix-unraid
+[ -x /nix/unraid/activate.sh ] && /nix/unraid/activate.sh
+HOOK
+chmod 755 /usr/local/emhttp/plugins/nix-unraid/event/disks_mounted
 $END
 EOF
 

@@ -45,10 +45,12 @@ files). `make home` does `git add -N` for you.
 
 ## How boot works
 
-1. `go` runs early and installs the hook: `/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted`
-   → `/nix/unraid/activate.sh`. `/nix` doesn't exist yet at that point.
-2. The array starts, pools mount (`/nix` included), and Unraid fires `disks_mounted`.
-3. `activate.sh` links `/etc/nix/nix.conf` and `~/.nix-profile`, writes
+1. `go` runs early and writes the hook `/usr/local/emhttp/plugins/nix-unraid/event/disks_mounted`.
+   `/nix` doesn't exist yet at that point.
+2. The array starts and the pools import. Unraid imports with `-N` and mounts only
+   datasets under `/mnt`, so `/nix` is still not mounted. Then Unraid fires `disks_mounted`.
+3. The hook runs `zfs mount zscratch/nix` if needed (`NIX_DATASET` when running `make go`),
+   then `/nix/unraid/activate.sh`, which links `/etc/nix/nix.conf` and `~/.nix-profile`, writes
    `/etc/profile.d/nix.sh` (PATH, Home Manager session vars, `~/.config/unraid/shellrc`),
    and re-runs the current Home Manager generation's activation.
 
