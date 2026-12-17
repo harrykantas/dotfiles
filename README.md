@@ -2,8 +2,8 @@
 
 Plain dotfiles + a Brewfile. No nix on the Mac.
 
-The Unraid server's setup (Nix + Home Manager for root) lives in
-[`unraid/`](unraid/README.md) and is self-contained; `make unraid` runs it there.
+The Unraid server's setup (Nix + Home Manager for root)
+lives in its own repo, [unraid-nix](https://git.kant.as/harry/unraid-nix).
 
 - **`Brewfile`** — every package this machine needs, as leaves. Single flat list.
 - **`home/`** — one stow package; the tree inside mirrors `$HOME`.

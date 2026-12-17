@@ -8,7 +8,7 @@ export HOMEBREW_NO_ENV_HINTS   := 1
 
 .DEFAULT_GOAL := help
 .PHONY: help install brew brew-upgrade brew-prune brew-trust brew-dump \
-        dotfiles dotfiles-dry unstow touchid unraid
+        dotfiles dotfiles-dry unstow touchid
 
 help:
 	@echo "Setup"
@@ -25,10 +25,6 @@ help:
 	@echo "  make dotfiles       symlink home/ into ~"
 	@echo "  make dotfiles-dry   show what dotfiles would do"
 	@echo "  make unstow         remove the symlinks"
-	@echo
-	@echo "Unraid (Nix + Home Manager, see unraid/README.md)"
-	@echo "  make unraid         same as unraid/setup.sh: nix + home + go"
-	@echo "  make unraid-<t>     run target <t> in unraid/ (make unraid-help lists them)"
 
 install: brew-trust brew dotfiles touchid
 	@echo "==> Done."
@@ -78,13 +74,3 @@ unstow:
 touchid:
 	@echo "==> TouchID for sudo"
 	@./scripts/touchid-sudo.sh
-
-# --- unraid -----------------------------------------------------------------
-
-# Linux-only, run on the Unraid box. A fresh Unraid has no make, so the very
-# first run is unraid/setup.sh; these work once Home Manager has installed make.
-unraid:
-	@$(MAKE) --no-print-directory -C unraid install
-
-unraid-%:
-	@$(MAKE) --no-print-directory -C unraid $*
