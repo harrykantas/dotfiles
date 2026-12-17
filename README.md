@@ -1,9 +1,6 @@
 # macOS dotfiles
 
-Plain dotfiles + a Brewfile. No nix on the Mac.
-
-The Unraid server's setup (Nix + Home Manager for root)
-lives in its own repo, [unraid-nix](https://git.kant.as/harry/unraid-nix).
+Plain dotfiles + a Brewfile.
 
 - **`Brewfile`** — every package this machine needs, as leaves. Single flat list.
 - **`home/`** — one stow package; the tree inside mirrors `$HOME`.
